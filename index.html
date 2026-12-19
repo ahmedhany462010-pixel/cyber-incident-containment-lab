@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عباقرة الجيل | الاستجابة للحوادث الأمنية وإدارة المخاطر</title>
+    <!-- تحميل خط Cairo الأنيق من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* إعدادات أساسية مريحة للعين */
+        * {
+            font-family: 'Cairo', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #F8F9FA;
+            color: #1A1A1A;
+            overflow: hidden; /* لمنع التمرير العشوائي في نظام الشرائح */
+            margin: 0;
+            padding: 0;
+            transition: background 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), color 0.5s ease;
+        }
+
+        /* طبقة الخلفية الديناميكية للشريحة الأولى */
+        #dynamic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #F8F9FA;
+            transition: background 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+        }
+
+        /* تنسيق الشرائح والانتقال السلس */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1.5rem 5.5rem 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(24px) scale(0.985);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.55s;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        /* الكروت البيضاء النقية بظلال ناعمة */
+        .content-card {
+            background: #FFFFFF;
+            border-radius: 1.5rem;
+            box-shadow: 0 12px 35px -8px rgba(0, 0, 0, 0.07), 0 4px 12px -4px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        /* حالة النص الفاتح عند اندماج الخلفية الداكنة في الشريحة الأولى */
+        .hero-dark-mode {
+            color: #F8F9FA !important;
+        }
+        .hero-dark-mode .hero-muted {
+            color: rgba(255, 255, 255, 0.78) !important;
+        }
+        .hero-dark-mode .member-btn {
+            background: rgba(255, 255, 255, 0.12) !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+            color: #FFFFFF !important;
+            backdrop-filter: blur(8px);
+        }
+        .hero-dark-mode .member-btn:hover,
+        .hero-dark-mode .member-btn.selected {
+            background: rgba(255, 255, 255, 0.26) !important;
+            border-color: rgba(255, 255, 255, 0.6) !important;
+        }
+        .hero-dark-mode .supervisor-box {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+        }
+        .hero-dark-mode .image-frame {
+            border-color: rgba(255, 255, 255, 0.2) !important;
+            background: rgba(0, 0, 0, 0.2) !important;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        /* تخصيص شريط التمرير داخل الشريحة على الشاشات الصغيرة */
+        .slide::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 9999px;
+        }
+
+        /* نقاط التنقل */
+        .dot-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.18);
+            transition: all 0.3s ease;
+        }
+        .dot-btn.active {
+            width: 28px;
+            background: #2563EB;
+        }
+        .nav-bar-dark .dot-btn {
+            background: rgba(255, 255, 255, 0.35);
+        }
+        .nav-bar-dark .dot-btn.active {
+            background: #FFFFFF;
+        }
+        .nav-bar-dark .nav-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .nav-bar-dark .nav-counter {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* حركة لطيفة للرسم البياني والصور */
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-soft {
+            animation: floatSoft 5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="font-cairo select-none md:select-auto">
+
+    <!-- الخلفية الديناميكية التي تندمج مع الصور في الشريحة الأولى -->
+    <div id="dynamic-bg"></div>
+
+    <!-- حاوية الشرائح التسع -->
+    <main id="slides-container" class="relative w-full h-screen">
+
+        <!-- ========================================= -->
+        <!-- الشريحة 1: صفحة التعريف (Hero Slide)       -->
+        <!-- ========================================= -->
+        <section class="slide active" id="slide-1">
+            <div id="hero-wrapper" class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-colors duration-500 my-auto py-4">
+                
+                <!-- القسم الأيمن: اسم الفريق والأسماء -->
+                <div class="lg:col-span-7 space-y-6 text-right">
+                    <div class="space-y-3">
+                        <span class="inline-block px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-600/10 text-blue-700 hero-badge transition-colors">
+                            التعلم القائم على المشروعات (PBL) • الدرس 3-3
+                        </span>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                            فريق عباقرة الجيل
+                        </h1>
+                        <p class="hero-muted text-gray-600 text-base sm:text-lg leading-relaxed max-w-2xl font-medium">
+                            الاستجابة للحوادث الأمنية وإدارة المخاطر في شبكات المدارس: تحليل أثر سرعة عزل الأجهزة المصابة في الحد من انتشار الفيروسات والبرمجيات الخبيثة داخل الشبكة المحلية.
+                        </p>
+                    </div>
+
+                    <!-- قائمة الطلاب التفاعلية -->
+                    <div class="space-y-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider hero-muted text-gray-500">
+                            أعضاء الفريق (مرر الماوس أو اضغط على الاسم لعرض الصورة)
+                        </h2>
+                        <div id="students-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <!-- يتم توليد الأزرار بواسطة JavaScript لسهولة التعديل وإضافة الصور مستقبلاً -->
+                        </div>
+                    </div>
+
+                    <!-- خانة المدرس المشرف -->
+                    <div class="supervisor-box p-4 rounded-2xl border border-gray-200 bg-white/80 backdrop-blur-sm transition-all duration-300 flex items-center justify-between gap-4 cursor-pointer hover:shadow-md"
+                         id="supervisor-card"
+                         role="button"
+                         tabindex="0">
+                        <div>
+                            <p class="text-xs font-bold hero-muted text-gray-500 mb-0.5">إشراف المعلمة</p>
+                            <p class="text-lg font-bold">أستاذة سحر عشماوي</p>
+                        </div>
+                        <span class="text-xs px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 font-semibold hero-chip">
+                            عرض البطاقة
+                        </span>
+                    </div>
+                </div>
+
+                <!-- القسم الأيسر: إطار عرض الصورة -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <div id="preview-frame" class="image-frame w-full max-w-sm aspect-[3/4] max-h-[460px] rounded-3xl border-2 border-gray-200 bg-white shadow-xl overflow-hidden flex flex-col items-center justify-center relative transition-all duration-500">
+                        
+                        <!-- الصورة الفعلية (تظهر عند اختيار عضو لديه صورة) -->
+                        <img id="member-image"
+                             src=""
+                             alt=""
+                             class="w-full h-full object-cover object-center opacity-0 scale-105 transition-all duration-500 absolute inset-0 pointer-events-none" />
+                        
+                        <!-- تدرج ناعم سفلي فوق الصورة لدمجها مع الاسم -->
+                        <div id="image-overlay-caption" class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white opacity-0 transition-opacity duration-500">
+                            <p id="caption-role" class="text-xs text-white/80 font-medium"></p>
+                            <p id="caption-name" class="text-xl font-bold"></p>
+                        </div>
+
+                        <!-- النص البديل في حالة عدم وجود صورة -->
+                        <div id="member-placeholder" class="p-8 text-center flex flex-col items-center justify-center gap-4 transition-opacity duration-300">
+                            <div class="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p id="placeholder-text" class="text-lg font-bold text-gray-700">فريق عباقرة الجيل</p>
+                                <p class="text-sm text-gray-400 mt-1">مرر الماوس على أي اسم لعرض صورته</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 2: المقدمة والسؤال الرئيسي        -->
+        <!-- الكارت يمين | الرسم التوضيحي يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-2">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- الكارت يمين -->
+                <div class="lg:col-span-7 content-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">2</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">مقدمة البحث</h2>
+                    </div>
+                    <p class="text-gray-800 text-base sm:text-lg leading-loose">
+                        أصبحت أجهزة الحاسب والشبكات المحلية جزءاً أساسياً من يومنا الدراسي والعملي، سواء في معامل الحاسب أو الإدارة أو الأنشطة التعليمية. ومع الاعتماد المتزايد على الاتصال والبيانات، لم يعد السؤال هو هل تتعرض الشبكة لمشكلة أمنية أو برمجية خبيثة أم لا، بل كيف نكتشفها بسرعة ونتعامل معها قبل أن تتفاقم.
+                    </p>
+                    <p class="text-gray-700 text-base sm:text-lg leading-loose">
+                        في إطار التعلم القائم على المشروعات (PBL) حول الاستجابة للحوادث وإدارة المخاطر الدرس (3-3)، ينطلق هذا البحث من موقف عملي داخل شبكة مدرسية تضم معامل وأجهزة متصلة.
+                    </p>
+                    <!-- صندوق السؤال الرئيسي للبحث -->
+                    <div class="p-5 rounded-2xl bg-blue-50 border-r-4 border-blue-600 space-y-2">
+                        <p class="text-sm font-bold text-blue-800">السؤال الرئيسي للبحث</p>
+                        <p class="text-gray-900 font-bold text-base sm:text-lg leading-relaxed">
+                            "إلى أي مدى يقلل عزل الجهاز المصاب بسرعة من انتشار الفيروس في شبكة المدرسة، وإلى أي مدى تؤثر سرعة عزل جهاز مصاب عن الشبكة في عدد الأجهزة الإضافية التي تصلها العدوى؟"
+                        </p>
+                    </div>
+                </div>
+
+                <!-- الرسم التوضيحي يسار -->
+                <div class="lg:col-span-5 flex items-center justify-center">
+                    <div class="w-full max-w-md content-card p-6 bg-gradient-to-br from-blue-50/60 to-white float-soft">
+                        <svg viewBox="0 0 400 320" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- خطوط التوصيل -->
+                            <line x1="200" y1="150" x2="80" y2="75" stroke="#93C5FD" stroke-width="3" stroke-dasharray="6,4"/>
+                            <line x1="200" y1="150" x2="320" y2="75" stroke="#93C5FD" stroke-width="3" stroke-dasharray="6,4"/>
+                            <line x1="200" y1="150" x2="80" y2="235" stroke="#93C5FD" stroke-width="3" stroke-dasharray="6,4"/>
+                            <line x1="200" y1="150" x2="320" y2="235" stroke="#93C5FD" stroke-width="3" stroke-dasharray="6,4"/>
+                            
+                            <!-- السويتش المركزي والدرع -->
+                            <rect x="155" y="120" width="90" height="60" rx="14" fill="#1E40AF"/>
+                            <text x="200" y="155" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">Switch</text>
+                            <!-- درع حماية أعلى السويتش -->
+                            <path d="M200 68 L224 78 V96 C224 112 200 124 200 124 C200 124 176 112 176 96 V78 Z" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5"/>
+                            <path d="M192 95 L198 101 L210 89" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <!-- أجهزة الحاسب -->
+                            <g transform="translate(45,45)">
+                                <rect width="70" height="46" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+                                <rect x="20" y="48" width="30" height="6" rx="3" fill="#2563EB"/>
+                                <circle cx="35" cy="23" r="8" fill="#DBEAFE"/>
+                            </g>
+                            <g transform="translate(285,45)">
+                                <rect width="70" height="46" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+                                <rect x="20" y="48" width="30" height="6" rx="3" fill="#2563EB"/>
+                                <circle cx="35" cy="23" r="8" fill="#DBEAFE"/>
+                            </g>
+                            <g transform="translate(45,205)">
+                                <rect width="70" height="46" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+                                <rect x="20" y="48" width="30" height="6" rx="3" fill="#2563EB"/>
+                                <circle cx="35" cy="23" r="8" fill="#DBEAFE"/>
+                            </g>
+                            <g transform="translate(285,205)">
+                                <rect width="70" height="46" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="2.5"/>
+                                <rect x="20" y="48" width="30" height="6" rx="3" fill="#2563EB"/>
+                                <circle cx="35" cy="23" r="8" fill="#DBEAFE"/>
+                            </g>
+
+                            <text x="200" y="295" text-anchor="middle" fill="#475569" font-size="14" font-weight="bold">شبكة مدرسية محلية محمية (LAN)</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 3: السؤال الفرعي الأول            -->
+        <!-- الرسم التوضيحي يمين | الكارت يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-3">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- الرسم التوضيحي يمين (في RTL يظهر أولاً على اليمين) -->
+                <div class="lg:col-span-5 order-2 lg:order-1 flex items-center justify-center">
+                    <div class="w-full max-w-md content-card p-6 bg-gradient-to-br from-red-50/50 to-white float-soft">
+                        <svg viewBox="0 0 400 320" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- جهاز مصاب في المنتصف -->
+                            <g transform="translate(150, 35)">
+                                <rect width="100" height="62" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+                                <polygon points="50,14 66,42 34,42" fill="#DC2626"/>
+                                <text x="50" y="38" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="bold">!</text>
+                                <text x="50" y="82" text-anchor="middle" fill="#991B1B" font-size="13" font-weight="bold">جهاز مصاب</text>
+                            </g>
+
+                            <!-- أسهم انتشار العدوى -->
+                            <path d="M170 118 L85 185" stroke="#DC2626" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowRed)"/>
+                            <path d="M200 118 L200 185" stroke="#DC2626" stroke-width="3" stroke-dasharray="6,4"/>
+                            <path d="M230 118 L315 185" stroke="#DC2626" stroke-width="3" stroke-dasharray="6,4"/>
+
+                            <!-- المسارات الثلاثة -->
+                            <g transform="translate(15, 195)">
+                                <rect width="110" height="75" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2"/>
+                                <text x="55" y="33" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="bold">الثغرات</text>
+                                <text x="55" y="53" text-anchor="middle" fill="#475569" font-size="11">غير المحدثة</text>
+                            </g>
+                            <g transform="translate(145, 195)">
+                                <rect width="110" height="75" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2"/>
+                                <text x="55" y="33" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="bold">المجلدات</text>
+                                <text x="55" y="53" text-anchor="middle" fill="#475569" font-size="11">المشتركة المفتوحة</text>
+                            </g>
+                            <g transform="translate(275, 195)">
+                                <rect width="110" height="75" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2"/>
+                                <text x="55" y="33" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="bold">وسائط التخزين</text>
+                                <text x="55" y="53" text-anchor="middle" fill="#475569" font-size="11">والروابط المصابة</text>
+                            </g>
+
+                            <text x="200" y="300" text-anchor="middle" fill="#475569" font-size="13" font-weight="bold">مسارات انتقال العدوى داخل الشبكة المحلية (LAN)</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- الكارت يسار -->
+                <div class="lg:col-span-7 order-1 lg:order-2 content-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-red-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">3</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">ما المقصود بالحادث الأمني، وكيف تنتقل العدوى؟</h2>
+                    </div>
+                    <p class="text-gray-800 text-base sm:text-lg leading-relaxed">
+                        <strong>الحادث الأمني:</strong> هو أي واقعة أو سلوك غير طبيعي يهدد سرية البيانات أو سلامتها أو توفر الأنظمة، مثل تسلل برمجية خبيثة أو هجوم فدية (Ransomware) أو نشاط غير مصرح به يخل بعمل الأجهزة أو يسرّب معلومات.
+                    </p>
+                    <div class="space-y-3 pt-1">
+                        <h3 class="font-bold text-gray-900 text-base">أبرز مسارات انتقال العدوى في الشبكة المحلية:</h3>
+                        <ul class="space-y-2.5 text-gray-700 text-base">
+                            <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
+                                <span class="text-red-500 font-bold mt-0.5">●</span>
+                                <span><strong>الثغرات البرمجية غير المحدثة</strong> في أنظمة التشغيل أو الخدمات الشبكية.</span>
+                            </li>
+                            <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
+                                <span class="text-red-500 font-bold mt-0.5">●</span>
+                                <span><strong>المجلدات المشتركة والصلاحيات المفتوحة</strong> بين أجهزة المعمل والإدارة.</span>
+                            </li>
+                            <li class="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
+                                <span class="text-red-500 font-bold mt-0.5">●</span>
+                                <span><strong>وسائط التخزين المتنقلة والروابط والملفات المصابة</strong> التي يفتحها المستخدمون داخل الشبكة.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 4: السؤال الفرعي الثاني           -->
+        <!-- الكارت يمين | الرسم التوضيحي يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-4">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- الكارت يمين -->
+                <div class="lg:col-span-6 content-card p-6 sm:p-8 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">4</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">مراحل الاستجابة للحوادث الأمنية</h2>
+                    </div>
+                    <p class="text-gray-800 text-base leading-relaxed">
+                        تدار الاستجابة للحوادث وفق دورة عمل منظمة من 6 مراحل، تبدأ بـ <strong>الاستعداد</strong> ثم <strong>الاكتشاف والتحديد</strong>.
+                    </p>
+                    <div class="p-4 rounded-2xl bg-red-50 border-r-4 border-red-600">
+                        <p class="text-sm font-bold text-red-800 mb-1">التركيز الأساسي: المرحلة 3 (الاحتواء والعزل)</p>
+                        <p class="text-gray-800 text-sm sm:text-base leading-relaxed">
+                            الهدف هو منع الجهاز المصاب من التواصل مع بقية الأجهزة أو الخوادم فوراً عبر: فصل كابل الشبكة، أو إيقاف الواي فاي، أو حظر المنفذ على السويتش أو الجدار الناري.
+                        </p>
+                    </div>
+                    <p class="text-gray-700 text-sm sm:text-base leading-relaxed">
+                        تليها مراحل <strong>الاستئصال</strong> (إزالة المسبب وسد الثغرة)، ثم <strong>التعافي</strong> (استعادة النسخ النظيفة)، وأخيراً <strong>الدروس المستفادة</strong> لتحديث خطط الوقاية.
+                    </p>
+                </div>
+
+                <!-- الرسم التخطيطي لمراحل الاستجابة الست يسار -->
+                <div class="lg:col-span-6 flex items-center justify-center">
+                    <div class="w-full content-card p-5 sm:p-6 space-y-4">
+                        <h3 class="text-center font-bold text-gray-800 text-sm sm:text-base">دورة الاستجابة للحوادث الأمنية (التركيز على الاحتواء والعزل)</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+                            <div class="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                                <div class="bg-[#0F3D66] text-white text-xs font-bold py-2 px-1">1. الاستعداد</div>
+                                <div class="p-2.5 text-[11px] text-gray-600 bg-white">السياسات والنسخ الاحتياطية</div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-sky-200 shadow-sm">
+                                <div class="bg-[#0284C7] text-white text-xs font-bold py-2 px-1">2. الاكتشاف</div>
+                                <div class="p-2.5 text-[11px] text-gray-600 bg-white">رصد المؤشرات وسرعة الإبلاغ</div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border-2 border-red-600 shadow-md scale-[1.03]">
+                                <div class="bg-[#B91C1C] text-white text-xs font-bold py-2 px-1">3. الاحتواء والعزل</div>
+                                <div class="p-2.5 text-[11px] text-red-900 font-semibold bg-red-50">فصل الجهاز وإيقاف العدوى</div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-purple-200 shadow-sm">
+                                <div class="bg-[#7E22CE] text-white text-xs font-bold py-2 px-1">4. الاستئصال</div>
+                                <div class="p-2.5 text-[11px] text-gray-600 bg-white">إزالة البرمجية وسد الثغرة</div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-teal-200 shadow-sm">
+                                <div class="bg-[#0F766E] text-white text-xs font-bold py-2 px-1">5. التعافي</div>
+                                <div class="p-2.5 text-[11px] text-gray-600 bg-white">استعادة النسخ النظيفة</div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-green-200 shadow-sm">
+                                <div class="bg-[#15803D] text-white text-xs font-bold py-2 px-1">6. الدروس المستفادة</div>
+                                <div class="p-2.5 text-[11px] text-gray-600 bg-white">توثيق الحادث وتحديث الحماية</div>
+                            </div>
+                        </div>
+                        <p class="text-center text-xs text-gray-500">الشكل (1): مراحل الاستجابة الست للحوادث السيبرانية داخل شبكة المدرسة</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 5: السؤال الفرعي الثالث           -->
+        <!-- الرسم التوضيحي يمين | الكارت يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-5">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- بطاقتين مقارنتين يمين -->
+                <div class="lg:col-span-5 order-2 lg:order-1 space-y-4">
+                    <div class="content-card p-5 border-r-4 border-green-500 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-green-800 text-base">عزل مبكر وسريع</h3>
+                            <p class="text-sm text-gray-600">حصر الضرر في نقطة البداية، حماية بقية أجهزة المعمل، وسرعة الفحص والاستعادة.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-card p-5 border-r-4 border-red-500 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-red-800 text-base">تأخير في العزل</h3>
+                            <p class="text-sm text-gray-600">انتشار تلقائي عبر المجلدات المشتركة والثغرات وتشفير معظم الأجهزة والملفات.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الكارت يسار -->
+                <div class="lg:col-span-7 order-1 lg:order-2 content-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center text-sm shadow-sm">5</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">حالتان موثقتان: WannaCry وهجوم الفدية</h2>
+                    </div>
+                    <div class="space-y-4 text-gray-800 text-base leading-relaxed">
+                        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                            <h3 class="font-bold text-gray-900 mb-1">1. الحالة الأولى: انتشار WannaCry (2017)</h3>
+                            <p class="text-gray-700 text-sm sm:text-base">
+                                استغلت برمجية الفدية ثغرة في مشاركة الملفات عبر الشبكة (SMB1) لتنتقل تلقائياً من جهاز لآخر دون تدخل مباشر من المستخدم. في البيئات التي تأخر فيها العزل تضاعف التعطل، بينما حدّ العزل المبكر وتقييد المنافذ والتحديثات من توسع الإصابة بشكل كبير.
+                            </p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                            <h3 class="font-bold text-gray-900 mb-1">2. الحالة الثانية: هجوم فدية (Ransomware) في شبكة تعليمية</h3>
+                            <p class="text-gray-700 text-sm sm:text-base">
+                                تبدأ الإصابة بجهاز واحد يفتح ملفاً ضاراً. إذا تأخر التدخل لعدة دقائق تصل البرمجية للموارد المشتركة وتتحول لأزمة شاملة، أما عند الرصد المبكر والعزل الفوري من الشبكة المحلية فيظل الضرر محصوراً في نقطة البداية.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 6: السؤال الفرعي الرابع (المحاكاة) -->
+        <!-- الكارت يمين | الجدول والرسم البياني يسار  -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-6">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto py-4">
+                <!-- الكارت يمين -->
+                <div class="lg:col-span-5 content-card p-6 sm:p-7 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">6</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-gray-900">محاكاة شبكة معمل مدرسي (20 جهازاً)</h2>
+                    </div>
+                    <p class="text-gray-700 text-sm sm:text-base leading-relaxed">
+                        بافتراض إصابة الجهاز رقم (1) عند اللحظة صفر، نلاحظ أثر تأخير العزل في عدد الأجهزة المصابة:
+                    </p>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="p-3 rounded-xl bg-green-50 border-r-4 border-green-600">
+                            <strong class="text-green-800">بعد 1 دقيقة (~5%):</strong> جهاز واحد مصاب (احتواء شبه فوري يحافظ على 19 جهازاً سليماً).
+                        </li>
+                        <li class="p-3 rounded-xl bg-amber-50 border-r-4 border-amber-500">
+                            <strong class="text-amber-800">بعد 5 دقائق (20%-25%):</strong> 4 إلى 5 أجهزة مصابة (انتشار جزئي يستدعي فحصاً).
+                        </li>
+                        <li class="p-3 rounded-xl bg-red-50 border-r-4 border-red-600">
+                            <strong class="text-red-800">بعد 15 دقيقة (80%-90%):</strong> 16 إلى 18 جهازاً مصاباً (تفشٍ واسع في أغلب الشبكة).
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- الجدول والرسم البياني يسار -->
+                <div class="lg:col-span-7 content-card p-5 sm:p-6 space-y-4">
+                    <!-- الجدول -->
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="w-full text-center text-xs sm:text-sm">
+                            <thead class="bg-gray-100 text-gray-800 font-bold">
+                                <tr>
+                                    <th class="p-2.5">زمن العزل</th>
+                                    <th class="p-2.5">الأجهزة المصابة</th>
+                                    <th class="p-2.5">الإضافية</th>
+                                    <th class="p-2.5">نسبة التضرر</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr class="bg-green-50/40">
+                                    <td class="p-2.5 font-bold text-green-700">1 دقيقة</td>
+                                    <td class="p-2.5">1 جهاز</td>
+                                    <td class="p-2.5">0 إلى 1</td>
+                                    <td class="p-2.5 font-bold text-green-700">~5%</td>
+                                </tr>
+                                <tr class="bg-amber-50/40">
+                                    <td class="p-2.5 font-bold text-amber-700">5 دقائق</td>
+                                    <td class="p-2.5">4 إلى 5</td>
+                                    <td class="p-2.5">3 إلى 4</td>
+                                    <td class="p-2.5 font-bold text-amber-700">20% - 25%</td>
+                                </tr>
+                                <tr class="bg-red-50/40">
+                                    <td class="p-2.5 font-bold text-red-700">15 دقيقة</td>
+                                    <td class="p-2.5">16 إلى 18</td>
+                                    <td class="p-2.5">15 إلى 17</td>
+                                    <td class="p-2.5 font-bold text-red-700">80% - 90%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- الرسم البياني SVG الدقيق -->
+                    <div class="pt-1">
+                        <svg viewBox="0 0 460 190" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- المحاور -->
+                            <line x1="45" y1="20" x2="45" y2="155" stroke="#CBD5E1" stroke-width="2"/>
+                            <line x1="45" y1="155" x2="435" y2="155" stroke="#CBD5E1" stroke-width="2"/>
+                            
+                            <!-- خطوط شبكة أفقية خفيفة -->
+                            <line x1="45" y1="121" x2="435" y2="121" stroke="#F1F5F9" stroke-width="1"/>
+                            <line x1="45" y1="88" x2="435" y2="88" stroke="#F1F5F9" stroke-width="1"/>
+                            <line x1="45" y1="54" x2="435" y2="54" stroke="#F1F5F9" stroke-width="1"/>
+                            <line x1="45" y1="20" x2="435" y2="20" stroke="#F1F5F9" stroke-width="1"/>
+
+                            <!-- أرقام المحور الصادي (الأجهزة) -->
+                            <text x="36" y="159" text-anchor="end" font-size="11" fill="#64748B">0</text>
+                            <text x="36" y="125" text-anchor="end" font-size="11" fill="#64748B">5</text>
+                            <text x="36" y="92" text-anchor="end" font-size="11" fill="#64748B">10</text>
+                            <text x="36" y="58" text-anchor="end" font-size="11" fill="#64748B">15</text>
+                            <text x="36" y="24" text-anchor="end" font-size="11" fill="#64748B">20</text>
+
+                            <!-- مسار 1 دقيقة (أخضر) -->
+                            <polyline points="45,148 130,148 420,148" fill="none" stroke="#16A34A" stroke-width="3"/>
+                            <circle cx="130" cy="148" r="5" fill="#16A34A"/>
+                            <text x="130" y="138" text-anchor="middle" font-size="10" font-weight="bold" fill="#15803D">1 دقيقة (~5%)</text>
+
+                            <!-- مسار 5 دقائق (برتقالي) -->
+                            <polyline points="45,148 130,143 225,121 420,121" fill="none" stroke="#D97706" stroke-width="3"/>
+                            <circle cx="225" cy="121" r="5" fill="#D97706"/>
+                            <text x="225" y="109" text-anchor="middle" font-size="10" font-weight="bold" fill="#B45309">5 دقائق (~25%)</text>
+
+                            <!-- مسار 15 دقيقة (أحمر) -->
+                            <polyline points="45,148 130,143 225,121 335,34 420,28" fill="none" stroke="#DC2626" stroke-width="3"/>
+                            <circle cx="335" cy="34" r="5" fill="#DC2626"/>
+                            <text x="315" y="23" text-anchor="middle" font-size="10" font-weight="bold" fill="#B91C1C">15 دقيقة (~90%)</text>
+
+                            <!-- تسميات المحور السيني -->
+                            <text x="45" y="172" text-anchor="middle" font-size="11" fill="#475569">0</text>
+                            <text x="130" y="172" text-anchor="middle" font-size="11" fill="#475569">1 د</text>
+                            <text x="225" y="172" text-anchor="middle" font-size="11" fill="#475569">5 د</text>
+                            <text x="335" y="172" text-anchor="middle" font-size="11" fill="#475569">15 د</text>
+                            <text x="420" y="172" text-anchor="middle" font-size="11" fill="#475569">20 د</text>
+                        </svg>
+                        <p class="text-center text-xs text-gray-500 mt-1">الشكل (2): مقارنة انتشار العدوى في شبكة معمل مدرسي (20 جهازاً)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 7: السؤال الفرعي الخامس           -->
+        <!-- الرسم التوضيحي يمين | الكارت يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-7">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- الرسم التوضيحي لمنظومة الحماية المتكاملة يمين -->
+                <div class="lg:col-span-5 order-2 lg:order-1 flex items-center justify-center">
+                    <div class="w-full max-w-md content-card p-6 bg-gradient-to-br from-teal-50/50 to-white float-soft">
+                        <svg viewBox="0 0 360 320" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                            <!-- الدائرة المركزية -->
+                            <circle cx="180" cy="155" r="52" fill="#0F766E"/>
+                            <text x="180" y="150" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">منظومة</text>
+                            <text x="180" y="170" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">حماية متكاملة</text>
+
+                            <!-- العناصر الأربعة -->
+                            <g transform="translate(110, 20)">
+                                <rect width="140" height="48" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+                                <text x="70" y="29" text-anchor="middle" fill="#134E4A" font-size="12" font-weight="bold">سرعة اكتشاف الإصابة</text>
+                            </g>
+                            <g transform="translate(110, 240)">
+                                <rect width="140" height="48" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+                                <text x="70" y="29" text-anchor="middle" fill="#134E4A" font-size="12" font-weight="bold">النسخ الاحتياطي</text>
+                            </g>
+                            <g transform="translate(5, 130)">
+                                <rect width="105" height="50" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+                                <text x="52" y="30" text-anchor="middle" fill="#991B1B" font-size="12" font-weight="bold">سرعة العزل</text>
+                            </g>
+                            <g transform="translate(250, 130)">
+                                <rect width="105" height="50" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"/>
+                                <text x="52" y="30" text-anchor="middle" fill="#134E4A" font-size="12" font-weight="bold">تقسيم الشبكة</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- الكارت يسار -->
+                <div class="lg:col-span-7 order-1 lg:order-2 content-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-teal-600 text-white font-bold flex items-center justify-center text-sm shadow-sm">7</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">إلى أي مدى تكفي سرعة العزل، وما هي حدودها؟</h2>
+                    </div>
+                    <p class="text-gray-800 text-base sm:text-lg leading-relaxed">
+                        سرعة العزل خطوة حاسمة، لكنها <strong>لا تكفي وحدها</strong> لأنها لا تزيل البرمجية الخبيثة ولا تعالج الثغرة ولا تعيد البيانات المفقودة، بل يجب أن تتكامل مع 3 عناصر أساسية:
+                    </p>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <strong class="text-teal-800">1. سرعة اكتشاف الإصابة:</strong> عبر الانتباه للمؤشرات المبكرة وسرعة إبلاغ الطلاب للمسؤول الفني.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <strong class="text-teal-800">2. تقسيم الشبكة (Network Segmentation):</strong> لفصل معامل الحاسب عن أجهزة الإدارة لمنع قفز العدوى.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+                            <strong class="text-teal-800">3. النسخ الاحتياطي (Backup):</strong> وجود نسخ منتظمة ومختبرة ومعزولة لضمان التعافي السريع.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 8: الخاتمة (ملخص شامل)            -->
+        <!-- الكارت يمين | الرسم التوضيحي يسار         -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-8">
+            <div class="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto py-4">
+                <!-- الكارت يمين -->
+                <div class="lg:col-span-7 content-card p-6 sm:p-8 lg:p-10 space-y-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-slate-800 text-white font-bold flex items-center justify-center text-sm shadow-sm">8</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">الخاتمة (ملخص شامل للبحث)</h2>
+                    </div>
+                    <ol class="space-y-3 text-gray-800 text-sm sm:text-base leading-relaxed list-decimal list-inside">
+                        <li><strong>طبيعة الحوادث الأمنية:</strong> تترابط أجهزة المدرسة لتبادل الموارد، مما قد يخلق مسارات للعدوى إذا لم تُضبط التحديثات والصلاحيات.</li>
+                        <li><strong>الإطار العملي للاستجابة:</strong> تمثل مرحلة الاحتواء والعزل نقطة التحول التي تحد من اتساع الخسائر قبل الاستئصال والتعافي.</li>
+                        <li><strong>أثر عامل الوقت:</strong> أثبتت حالتا WannaCry ومحاكاة الـ 20 جهازاً أن عزل الجهاز في الدقيقة الأولى يبقي الإصابة محدودة للغاية.</li>
+                        <li><strong>حدود العزل وتكامله:</strong> يجب أن يتكامل العزل مع الاكتشاف المبكر وتقسيم الشبكة والنسخ الاحتياطي الموثوق.</li>
+                        <li><strong>تكامل الأدوار:</strong> وعي الطالب وسرعة إبلاغه مع الإجراءات الفنية للمسؤول يحققان شبكة مدرسية آمنة.</li>
+                    </ol>
+                </div>
+
+                <!-- الرسم التوضيحي يسار -->
+                <div class="lg:col-span-5 flex items-center justify-center">
+                    <div class="w-full max-w-md content-card p-8 bg-gradient-to-br from-slate-50 to-white text-center space-y-5 float-soft">
+                        <div class="flex items-center justify-center gap-4">
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-2xl">🎓</div>
+                                <span class="text-xs font-bold text-gray-700">طالب واعٍ</span>
+                            </div>
+                            <span class="text-2xl font-extrabold text-gray-400">+</span>
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="w-16 h-16 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-2xl">🛠️</div>
+                                <span class="text-xs font-bold text-gray-700">مسؤول فني</span>
+                            </div>
+                        </div>
+                        <div class="text-xl font-bold text-gray-300">↓</div>
+                        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-500 text-emerald-800 font-extrabold text-lg">
+                            شبكة مدرسية آمنة ومستقرة 🛡️
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- الشريحة 9: المصادر والمراجع (كارت في المنتصف فقط) -->
+        <!-- ========================================= -->
+        <section class="slide" id="slide-9">
+            <div class="w-full max-w-3xl mx-auto my-auto py-4">
+                <div class="content-card p-8 sm:p-10 space-y-6 text-right">
+                    <div class="text-center space-y-2 border-b border-gray-100 pb-5">
+                        <span class="inline-block w-10 h-10 rounded-2xl bg-blue-600 text-white font-bold leading-10 text-base shadow-sm">9</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">المصادر والمراجع</h2>
+                    </div>
+
+                    <ul class="space-y-4 text-gray-800 text-sm sm:text-base leading-relaxed">
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-2.5 shrink-0"></span>
+                            <span>
+                                <strong>أوراق المشروع البحثي (PBL):</strong> مادة البرمجة والذكاء الاصطناعي - إطار التعلم القائم على المشروعات، الدرس 3 - الاستجابة للحوادث وإدارة المخاطر، الصفحة (15).
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-2.5 shrink-0"></span>
+                            <span>
+                                <strong>المعهد الوطني للمعايير والتقنية (NIST):</strong> الدليل الإرشادي للاستجابة للحوادث الأمنية (Computer Security Incident Handling Guide - SP 800-61) ومراحل الاحتواء والعزل والاستئصال والتعافي.
+                            </span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 mt-2.5 shrink-0"></span>
+                            <span>
+                                <strong>تقارير الأمن السيبراني الموثقة:</strong> التحليلات الفنية لحادثة انتشار برمجية الفدية WannaCry عام 2017 عبر ثغرة بروتوكول مشاركة الملفات (SMB1) وأثر التحديثات والعزل الشبكي المبكر.
+                            </span>
+                        </li>
+                    </ul>
+
+                    <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200 mt-6">
+                        <p class="text-xs font-bold text-gray-500 mb-1">إقرار استخدام الذكاء الاصطناعي</p>
+                        <p class="text-sm text-gray-700 leading-relaxed">
+                            تم استعمال الذكاء الاصطناعي في توليد الصور والرسوم التوضيحية، وتنسيق المستند، وتدقيق الأخطاء الإملائية والنحوية.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي الثابت -->
+    <footer id="nav-bar" class="fixed bottom-4 inset-x-0 z-50 flex items-center justify-center px-4 pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-3 sm:gap-5 px-4 py-2.5 rounded-full bg-white/85 backdrop-blur-md shadow-lg border border-black/5 transition-all duration-500">
+            
+            <button id="prev-btn" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold border border-gray-200 bg-white hover:bg-gray-50 text-gray-800 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                السابق
+            </button>
+
+            <div id="dots-container" class="hidden sm:flex items-center gap-2"></div>
+
+            <span id="slide-counter" class="nav-counter text-sm font-bold text-gray-700 min-w-[44px] text-center">1 / 9</span>
+
+            <button id="next-btn" class="nav-btn px-4 py-1.5 rounded-full text-sm font-bold border border-gray-200 bg-blue-600 hover:bg-blue-700 text-white transition disabled:opacity-40 disabled:cursor-not-allowed">
+                التالي
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        /*
+         * ==========================================================
+         * مصفوفة أعضاء فريق "عباقرة الجيل" والمعلمة المشرفة
+         * ----------------------------------------------------------
+         * لإضافة صور باقي الفريق أو أستاذة سحر عشماوي مستقبلاً على GitHub Pages:
+         * 1. ارفع الصورة في نفس مجلد ملف index.html
+         * 2. اكتب اسم الملف في خاصية img (مثال: 'AhmedEhab.jpg')
+         * 3. اختر تدرج لوني متناسق مع خلفية الصورة في خاصية bgGradient
+         * 4. اجعل isDark: true إذا كانت الخلفية داكنة لتتحول النصوص إلى الأبيض تلقائياً
+         * ==========================================================
+         */
+        const students = [
+            {
+                id: 'ahmed-hany',
+                name: 'أحمد هاني',
+                role: 'طالب - فريق عباقرة الجيل',
+                img: 'AhmedHany.jpg',
+                // ألوان مستوحاة من خلفية الجدار المائي الرمادي الداكن في الصورة
+                bgGradient: 'radial-gradient(circle at 30% 40%, #5B6065 0%, #3F4347 45%, #2A2D30 100%)',
+                isDark: true
+            },
+            {
+                id: 'ahmed-yasser',
+                name: 'أحمد ياسر',
+                role: 'طالب - فريق عباقرة الجيل',
+                img: 'AhmedYasser.jpeg',
+                // ألوان مستوحاة من خلفية القاعة الليلية والإضاءة الذهبية الدافئة في الصورة
+                bgGradient: 'radial-gradient(circle at 25% 25%, #7A5C36 0%, #4A3723 48%, #261D14 100%)',
+                isDark: true
+            },
+            {
+                id: 'ahmed-ehab',
+                name: 'أحمد إيهاب',
+                role: 'طالب - فريق عباقرة الجيل',
+                img: '', // أضف مسار الصورة هنا مستقبلاً
+                placeholder: 'صورة طالب أحمد إيهاب',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            },
+            {
+                id: 'abdelrahman-sherif',
+                name: 'عبد الرحمن شريف',
+                role: 'طالب - فريق عباقرة الجيل',
+                img: '', // أضف مسار الصورة هنا مستقبلاً
+                placeholder: 'صورة طالب عبد الرحمن شريف',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            },
+            {
+                id: 'hussein-ibrahim',
+                name: 'حسين إبراهيم',
+                role: 'طالب - فريق عباقرة الجيل',
+                img: '', // أضف مسار الصورة هنا مستقبلاً
+                placeholder: 'صورة طالب حسين إبراهيم',
+                bgGradient: '#F8F9FA',
+                isDark: false
+            }
+        ];
+
+        const supervisor = {
+            id: 'sahar-ashmawy',
+            name: 'أستاذة سحر عشماوي',
+            role: 'المدرس المشرف على البحث',
+            img: '', // أضف مسار صورة أستاذة سحر عشماوي هنا مستقبلاً
+            placeholder: 'صورة أستاذة سحر عشماوي',
+            bgGradient: '#F8F9FA',
+            isDark: false
+        };
+
+        // عناصر DOM للتحكم في الشريحة الأولى
+        const studentsGrid = document.getElementById('students-grid');
+        const supervisorCard = document.getElementById('supervisor-card');
+        const dynamicBg = document.getElementById('dynamic-bg');
+        const heroWrapper = document.getElementById('hero-wrapper');
+        const navBar = document.getElementById('nav-bar');
+        const memberImage = document.getElementById('member-image');
+        const memberPlaceholder = document.getElementById('member-placeholder');
+        const placeholderText = document.getElementById('placeholder-text');
+        const imageOverlayCaption = document.getElementById('image-overlay-caption');
+        const captionRole = document.getElementById('caption-role');
+        const captionName = document.getElementById('caption-name');
+
+        let activeMemberId = null;
+
+        // دالة لتطبيق مظهر العضو المختار (صورة + خلفية مندمجة)
+        function showMember(member) {
+            activeMemberId = member.id;
+
+            // تحديث حالة الأزرار
+            document.querySelectorAll('.member-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.id === member.id);
+            });
+
+            if (member.img) {
+                // في حالة وجود صورة للعضو
+                memberImage.src = member.img;
+                memberImage.alt = member.name;
+                memberImage.onload = () => {
+                    memberImage.classList.remove('opacity-0', 'scale-105');
+                    memberImage.classList.add('opacity-100', 'scale-100');
+                    memberPlaceholder.classList.add('opacity-0');
+                    imageOverlayCaption.classList.remove('opacity-0');
+                };
+                // في حالة فشل تحميل الصورة (قبل رفعها) يظهر النص البديل
+                memberImage.onerror = () => {
+                    showPlaceholderOnly(member);
+                };
+
+                captionRole.textContent = member.role;
+                captionName.textContent = member.name;
+
+                // تطبيق الخلفية المندمجة مع الصورة
+                if (currentSlide === 0) {
+                    dynamicBg.style.background = member.bgGradient;
+                    toggleDarkUI(member.isDark);
+                }
+            } else {
+                showPlaceholderOnly(member);
+            }
+        }
+
+        // عرض النص البديل مع الخلفية البيضاء المريحة للعين
+        function showPlaceholderOnly(member) {
+            memberImage.classList.add('opacity-0', 'scale-105');
+            memberImage.classList.remove('opacity-100', 'scale-100');
+            imageOverlayCaption.classList.add('opacity-0');
+            memberPlaceholder.classList.remove('opacity-0');
+            placeholderText.textContent = member.placeholder || `صورة ${member.name}`;
+
+            dynamicBg.style.background = '#F8F9FA';
+            toggleDarkUI(false);
+        }
+
+        // تبديل ألوان النصوص والأزرار عند الخلفية الداكنة
+        function toggleDarkUI(isDark) {
+            heroWrapper.classList.toggle('hero-dark-mode', isDark);
+            navBar.firstElementChild.classList.toggle('nav-bar-dark', isDark);
+            if (isDark) {
+                navBar.firstElementChild.style.background = 'rgba(20, 20, 22, 0.45)';
+                navBar.firstElementChild.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+            } else {
+                navBar.firstElementChild.style.background = '';
+                navBar.firstElementChild.style.borderColor = '';
+            }
+        }
+
+        // توليد أزرار الطلاب ديناميكياً
+        students.forEach(student => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.id = student.id;
+            btn.className = 'member-btn px-4 py-3 rounded-2xl border border-gray-200 bg-white text-gray-900 font-bold text-sm sm:text-base shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 text-center';
+            btn.textContent = student.name;
+
+            btn.addEventListener('mouseenter', () => showMember(student));
+            btn.addEventListener('click', () => showMember(student));
+            btn.addEventListener('focus', () => showMember(student));
+
+            studentsGrid.appendChild(btn);
+        });
+
+        // تفاعل بطاقة المعلمة المشرفة
+        supervisorCard.addEventListener('mouseenter', () => showMember(supervisor));
+        supervisorCard.addEventListener('click', () => showMember(supervisor));
+
+        /*
+         * ==========================================================
+         * نظام التنقل بين الشرائح التسع (Slides System)
+         * ==========================================================
+         */
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const slideCounter = document.getElementById('slide-counter');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentSlide = 0;
+
+        // إنشاء نقاط التنقل
+        slides.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', `الانتقال إلى الشريحة ${idx + 1}`);
+            dot.addEventListener('click', () => goToSlide(idx));
+            dotsContainer.appendChild(dot);
+        });
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+
+            slides[currentSlide].classList.remove('active');
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+
+            // تحديث العداد والأزرار
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+
+            // تحديث نقاط التنقل
+            document.querySelectorAll('.dot-btn').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+
+            // عند الخروج من الشريحة الأولى تعود الخلفية للون الأبيض المريح دائماً
+            if (currentSlide !== 0) {
+                dynamicBg.style.background = '#F8F9FA';
+                toggleDarkUI(false);
+            } else {
+                // إعادة تطبيق لون خلفية العضو المحدد إذا عدنا للشريحة الأولى
+                const currentMember = [...students, supervisor].find(m => m.id === activeMemberId);
+                if (currentMember && currentMember.img && !memberImage.classList.contains('opacity-0')) {
+                    dynamicBg.style.background = currentMember.bgGradient;
+                    toggleDarkUI(currentMember.isDark);
+                }
+            }
+        }
+
+        prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        // دعم أسهم لوحة المفاتيح (متوافق مع RTL)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                goToSlide(currentSlide + 1); // في RTL اليسار هو التالي
+            } else if (e.key === 'ArrowRight') {
+                goToSlide(currentSlide - 1); // في RTL اليمين هو السابق
+            }
+        });
+
+        // تهيئة الحالة الابتدائية
+        goToSlide(0);
+    </script>
+</body>
+</html>
